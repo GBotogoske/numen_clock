@@ -47,7 +47,11 @@ entity MDM is
 
         -- Impulso ogni 10 cicli di clock
         -- Utilizzato per identificare i frame 8b/10b
-        Frame       : out STD_LOGIC
+        Frame       : out STD_LOGIC;
+        
+        --uscita controlo run/stop
+        
+        LED_RUN : out STD_LOGIC
 
     );
 end MDM;
@@ -281,7 +285,7 @@ begin
     ----------------------------------------------------------
 
     SYNC_OUT <= MDM_AcqON;
-
+    LED_RUN <= MDM_AcqON;
 
     ----------------------------------------------------------
     -- 10. USCITA FRAME
