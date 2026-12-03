@@ -18,6 +18,8 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
+Library UNISIM;
+use UNISIM.vcomponents.all;
 
 
 --------------------------------------------------------------
@@ -40,7 +42,7 @@ entity MDM is
         TXD         : out STD_LOGIC;  -- Trasmissione dati
 
         -- RUN/STOP serializzato (8b/10b) verso LDM
-        SMDM_Sync   : out STD_LOGIC;
+        SMDM_Sync   : inout STD_LOGIC;
 
         -- RUN/STOP locale verso il FAN OUT degli ADC
         SYNC_OUT    : out STD_LOGIC;
@@ -51,7 +53,14 @@ entity MDM is
         
         --uscita controlo run/stop
         
-        LED_RUN : out STD_LOGIC
+        LED_RUN : out STD_LOGIC;
+        
+        
+        -- uscita SMA
+        out_SMA_8B10B : out STD_LOGIC; -- SMAout0 - PIO13
+        out_SMA_RUNSTOP: out STD_LOGIC -- SMAout1 - PIO14
+        
+        
 
     );
 end MDM;
@@ -106,7 +115,12 @@ architecture Behavioral of MDM is
     ----------------------------------------------------------
 
     signal int_Frame : STD_LOGIC;
+    
+    signal RUN_STOP_MDM: STD_LOGIC;
 
+    signal SMDM_Sync_signal: STD_LOGIC;
+    
+    signal RXTX_BUFFER: STD_LOGIC;
 
     ----------------------------------------------------------
     -- 4. INDIRIZZO DEL REGISTRO RUN/STOP
@@ -213,6 +227,14 @@ begin
     end process;
 
 
+    IOBUF_inst : IOBUF
+    port map (
+        O  => RXTX_BUFFER,   -- Uscita verso la logica interna (verso IDDR)
+        IO => SMDM_Sync,   -- Connessione al pin top-level
+        I  => SMDM_Sync_signal,     -- Ingresso dalla logica interna (dati da trasmettere)
+        T  => '0'     -- Controllo Tri-state
+    );
+
     ----------------------------------------------------------
     -- 7. LETTURA DELLO STATO RUN/STOP
     --
@@ -261,12 +283,30 @@ begin
             SYNC      => MDM_AcqON,
 
             -- Uscita seriale verso LDM
-            SSYNC_Out => SMDM_Sync,
+            SSYNC_Out => SMDM_Sync_signal,
 
             -- Segnale di frame
             RFRAME    => int_Frame
 
         );
+        
+        
+    Inst_Sync_IN : entity work.SSyncRx_8b10b
+    port map (
+
+        RESET  => RESET,
+        CLK    => CLK,
+
+        -- Ingresso seriale dal MDM
+        SSYNC  => RXTX_BUFFER,
+
+        -- Stato RUN/STOP decodificato
+        SYNC   => RUN_STOP_MDM,
+
+        -- Frame non utilizzato
+        RFRAME => open
+
+    );
 
 
     ----------------------------------------------------------
@@ -284,8 +324,11 @@ begin
     -- debba rappresentare un livello logico continuo.
     ----------------------------------------------------------
 
-    SYNC_OUT <= MDM_AcqON;
+    SYNC_OUT <= RUN_STOP_MDM;
     LED_RUN <= MDM_AcqON;
+    out_SMA_8B10B <= SMDM_Sync_signal;
+    out_SMA_RUNSTOP <= RUN_STOP_MDM;
+    
 
     ----------------------------------------------------------
     -- 10. USCITA FRAME

@@ -7,4 +7,4 @@
 # Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
 #
 
-vivado -log MDM.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source MDM.tcl
+vivado -log LDM.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source LDM.tcl

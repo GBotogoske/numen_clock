@@ -30,7 +30,7 @@ eval( EAInclude(ISEJScriptLib) );
 // pre-commands:
 ISETouchFile( "init_design", "begin" );
 ISEStep( "vivado",
-         "-log MDM.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source MDM.tcl -notrace" );
+         "-log LDM.vdi -applog -m64 -product Vivado -messageDb vivado.pb -mode batch -source LDM.tcl -notrace" );
 
 
 

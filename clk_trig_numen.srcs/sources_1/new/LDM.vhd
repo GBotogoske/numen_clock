@@ -45,7 +45,11 @@ entity LDM is
         -- RUN/STOP verso il FAN OUT degli ADC
         SYNC_OUT    : out STD_LOGIC;
 
-        LED_RUN : out STD_LOGIC
+        LED_RUN : out STD_LOGIC;
+        
+        -- uscita SMA
+        out_SMA_8B10B : out STD_LOGIC; -- SMAout0 - PIO13
+        out_SMA_RUNSTOP: out STD_LOGIC -- SMAout1 - PIO14
 
     );
 end LDM;
@@ -154,6 +158,8 @@ begin
 
             -- Frame non utilizzato
             RFRAME => open
+            
+            
 
         );
 
@@ -248,7 +254,8 @@ begin
 
     RUN_STOP_FINAL <= RUN_STOP_MDM or RUN_STOP_UART;
 
-
+    out_SMA_8B10B <= SFMDM_Sync;
+    out_SMA_RUNSTOP   <=  RUN_STOP_FINAL;
     ----------------------------------------------------------
     -- 8. LETTURA DEGLI STATI RUN/STOP
     --

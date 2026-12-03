@@ -21,6 +21,9 @@ entity SSyncTx_8b10b is
         
         SSYNC_Out    : out STD_LOGIC; -- Stream seriale in uscita (gestito da ODDR)
         RFRAME       : out STD_LOGIC  -- Impulso '1' ad ogni inizio simbolo (10 bit)
+        
+        
+        
     );
 end SSyncTx_8b10b;
 
@@ -28,13 +31,17 @@ architecture Behavioral of SSyncTx_8b10b is
 
     -- Costanti Pattern 8b/10b (Default RD-)
     constant K28_5_PATTERN : std_logic_vector(9 downto 0) := "0011111010"; -- K28.5 (0x0FA)
-    constant K27_7_PATTERN : std_logic_vector(9 downto 0) := "1101101000"; -- K27.7
+    constant K28_5_PATTERN_N : std_logic_vector(9 downto 0) := not K28_5_PATTERN; -- K28.5 (0x0FA)
+    constant K28_7_PATTERN : std_logic_vector(9 downto 0) := "0011111000"; -- K28.7
+    constant K28_7_PATTERN_N : std_logic_vector(9 downto 0) := not K28_7_PATTERN; -- K28.7
 
     -- Shift register di trasmissione
     signal tx_shift_reg   : std_logic_vector(9 downto 0) := K28_5_PATTERN;
     
     -- Contatore di bit (0 a 9)
     signal bit_counter    : integer range 0 to 9 := 0;
+    
+    signal parity_signal: std_logic := '0';
     
     -- Bit interno pronto per la trasmissione tramite ODDR
     signal tx_bit_falling : std_logic := '0';
@@ -53,6 +60,7 @@ SSYNC_Out <= tx_bit_falling;
             bit_counter    <= 0;
             tx_bit_falling <= '0';
             RFRAME         <= '0';
+            parity_signal <= '0';
 
         elsif rising_edge(CLK) then
             
@@ -66,12 +74,21 @@ SSYNC_Out <= tx_bit_falling;
             if bit_counter = 9 then
                 bit_counter <= 0;
                 RFRAME      <= '1'; -- Impulso di fine/inizio simbolo
+                parity_signal <= not parity_signal;
                 
                 -- Caricamento del nuovo simbolo a seconda dell'ingresso SYNC
                 if SYNC = '1' then
-                    tx_shift_reg <= K27_7_PATTERN; -- Invia K27.7
+                    if parity_signal = '1' then
+                        tx_shift_reg <= K28_7_PATTERN; -- Invia K28.7
+                     else
+                        tx_shift_reg <= K28_7_PATTERN_N;
+                     end if;
                 else
-                    tx_shift_reg <= K28_5_PATTERN; -- Invia K28.5 (Idle)
+                    if parity_signal = '1' then
+                        tx_shift_reg <= K28_5_PATTERN; -- Invia K28.5 (Idle)
+                    else
+                        tx_shift_reg <= K28_5_PATTERN_N;
+                    end if;
                 end if;
                 
             else

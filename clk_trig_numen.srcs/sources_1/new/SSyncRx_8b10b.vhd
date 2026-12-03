@@ -32,8 +32,8 @@ architecture Behavioral of SSyncRx_8b10b is
     constant K28_5_RD_MINUS : std_logic_vector(9 downto 0) := "0011111010"; -- 0x0FA
     constant K28_5_RD_PLUS  : std_logic_vector(9 downto 0) := "1100000101"; -- 0x305
     
-    constant K27_7_RD_MINUS : std_logic_vector(9 downto 0) := "1101101000"; -- K27.7 RD-
-    constant K27_7_RD_PLUS  : std_logic_vector(9 downto 0) := "0010010111"; -- K27.7 RD+
+    constant K28_7_RD_MINUS : std_logic_vector(9 downto 0) := "0011111000"; -- K27.7 RD-
+    constant K28_7_RD_PLUS  : std_logic_vector(9 downto 0) := "1100000111"; -- K27.7 RD+
 
     -- Segnale in uscita dal fronte di discesa dell'IDDR
     signal SSSync_sampled : std_logic;
@@ -110,8 +110,8 @@ begin
                     RFRAME      <= '1'; -- Impulso a fine di ogni parola da 10 bit
                     
                     -- Valutazione della parola appena completata
-                    if (shift_reg(8 downto 0) & SSSync_sampled = K27_7_RD_MINUS) or 
-                       (shift_reg(8 downto 0) & SSSync_sampled = K27_7_RD_PLUS) then
+                    if (shift_reg(8 downto 0) & SSSync_sampled = K28_7_RD_MINUS) or 
+                       (shift_reg(8 downto 0) & SSSync_sampled = K28_7_RD_PLUS) then
                         sync_latch <= '1'; -- Parola K27.7 ricevuta -> SYNC ALTO
                     else
                         sync_latch <= '0'; -- Qualsiasi altro simbolo -> SYNC BASSO

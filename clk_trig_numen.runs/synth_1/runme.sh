@@ -37,4 +37,4 @@ EAStep()
      fi
 }
 
-EAStep vivado -log MDM.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source MDM.tcl
+EAStep vivado -log LDM.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source LDM.tcl

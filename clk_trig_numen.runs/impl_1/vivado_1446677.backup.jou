@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# Vivado v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Thu Dec  3 18:16:47 2026
+# Process ID         : 1446677
+# Current directory  : /home/gabriel/clk_trig_numen/clk_trig_numen.runs/impl_1
+# Command line       : vivado -log LDM.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source LDM.tcl -notrace
+# Log file           : /home/gabriel/clk_trig_numen/clk_trig_numen.runs/impl_1/LDM.vdi
+# Journal file       : /home/gabriel/clk_trig_numen/clk_trig_numen.runs/impl_1/vivado.jou
+# Running On         : my-pc
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.2 LTS
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i7-1355U
+# CPU Frequency      : 804.531 MHz
+# CPU Physical cores : 10
+# CPU Logical cores  : 12
+# Host memory        : 16410 MB
+# Swap memory        : 16000 MB
+# Total Virtual      : 32410 MB
+# Available Virtual  : 12205 MB
+#-----------------------------------------------------------
+source LDM.tcl -notrace
